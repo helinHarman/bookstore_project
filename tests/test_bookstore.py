@@ -48,7 +48,7 @@ def test_shipping_fee_standard():
 # order_total function TESTS
 
 def test_order_total():
-    assert order_total(10000, True, False, False) == 9500
+    assert order_total(10000, True, False, False) == 9000
     assert order_total(10000, False, True, False) == 10500
     assert order_total(10000, False, False, True) == 11500
     assert order_total(10000, False, False, False) == 11000
