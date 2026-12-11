@@ -196,3 +196,8 @@ def test_ship_and_cancel_unknown_order_raises_key_error():
         assert False
     except KeyError:
         assert True
+
+#After mutation necessary tests
+
+def test_zero_subtotal_is_valid():
+    assert discount_rate(0, False, False) == 0
