@@ -6,11 +6,8 @@ from bookstore.orders import Bookstore
 # discount_rate function TESTS
 
 def test_negative_subtotal_raises():
-    try:
+    with pytest.raises(ValueError):
         discount_rate(-1, False, False)
-        assert False
-    except ValueError:
-        assert True
 
 def test_discount_rate_premium_and_subtotal_over_10000():
     assert discount_rate(10001, True, False) == 15
@@ -27,11 +24,8 @@ def test_discount_rate_none():
 # shipping_fee function TESTS
 
 def test_shipping_fee_negative_subtotal():
-    try:
+    with pytest.raises(ValueError):
         shipping_fee(-1, False, False)
-        assert False
-    except ValueError:
-        assert True
 
 def test_shipping_fee_subtotal_over_15000():
     assert shipping_fee(15000, False, False) == 0
@@ -78,49 +72,39 @@ def test_orders_place_exact_stock():
 
 def test_orders_place_insufficient_stock():
     shop = Bookstore({"book1": 5})
-    try:
+    with pytest.raises(ValueError):
         shop.place("order1", "book1", 6, 1000)
-        assert False
-    except ValueError:
-        assert shop.stock["book1"] == 5
-        assert "order1" not in shop.orders
+    assert shop.stock["book1"] == 5
+    assert "order1" not in shop.orders
 
 def test_orders_place_duplicate_order_id():
     shop = Bookstore({"book1": 5})
     shop.place("order1", "book1", 1, 1000)
-    try:
+    with pytest.raises(ValueError):
         shop.place("order1", "book1", 1, 1000)
-        assert False
-    except ValueError:
-        assert shop.stock["book1"] == 4
+    assert shop.stock["book1"] == 4
 
 def test_orders_place_unknown_sku():
     shop = Bookstore({"book1": 5})
-    try:
+    with pytest.raises(ValueError):
         shop.place("order1", "unknown_sku", 1, 1000)
-        assert False
-    except ValueError:
-        assert shop.stock["book1"] == 5
+    assert shop.stock["book1"] == 5
 
 def test_orders_place_invalid_quantity_or_price():
     shop = Bookstore({"book1": 5})
-    try:
+    with pytest.raises(ValueError):
         shop.place("order1", "book1", 0, 1000)
-        assert False
-    except ValueError:
-        assert shop.stock["book1"] == 5
+    assert shop.stock["book1"] == 5
 
-    try:
+    with pytest.raises(ValueError):
         shop.place("order2", "book1", 1, 0)
-        assert False
-    except ValueError:
-        assert shop.stock["book1"] == 5
+    assert shop.stock["book1"] == 5
 
 def test_orders_place():
-    bookstore =Bookstore({'book1' : 10,'book2' : 5})
-    total = bookstore.place('order1', 'book1', 2, 1000, premium=True)
+    bookstore = Bookstore({"book1": 10, "book2": 5})
+    total = bookstore.place("order1", "book1", 2, 1000, premium=True)
     assert total == 2300
-    assert bookstore.stock['book1'] == 8
+    assert bookstore.stock["book1"] == 8
 
 # ship function TESTS
 
@@ -135,19 +119,15 @@ def test_orders_ship_non_placed_order():
     shop = Bookstore({"book1": 5})
     shop.place("order1", "book1", 1, 1000)
     shop.ship("order1")
-    try:
+    with pytest.raises(ValueError):
         shop.ship("order1")
-        assert False
-    except ValueError:
-        assert shop.orders["order1"]["status"] == "SHIPPED"
+    assert shop.orders["order1"]["status"] == "SHIPPED"
 
     shop.place("order2", "book1", 1, 1000)
     shop.cancel("order2")
-    try:
+    with pytest.raises(ValueError):
         shop.ship("order2")
-        assert False
-    except ValueError:
-        assert shop.orders["order2"]["status"] == "CANCELLED"
+    assert shop.orders["order2"]["status"] == "CANCELLED"
 
 # cancel function TESTS
 
@@ -163,41 +143,31 @@ def test_cancel_shipped_order_raises():
     shop = Bookstore({"book1": 5})
     shop.place("order1", "book1", 2, 1000)
     shop.ship("order1")
-    try:
+    with pytest.raises(ValueError):
         shop.cancel("order1")
-        assert False
-    except ValueError:
-        assert shop.orders["order1"]["status"] == "SHIPPED"
-        assert shop.stock["book1"] == 3
+    assert shop.orders["order1"]["status"] == "SHIPPED"
+    assert shop.stock["book1"] == 3
 
 
 def test_cancel_already_cancelled_order_raises():
     shop = Bookstore({"book1": 5})
     shop.place("order1", "book1", 2, 1000)
     shop.cancel("order1")
-    try:
+    with pytest.raises(ValueError):
         shop.cancel("order1")
-        assert False
-    except ValueError:
-        assert shop.orders["order1"]["status"] == "CANCELLED"
-        assert shop.stock["book1"] == 5
+    assert shop.orders["order1"]["status"] == "CANCELLED"
+    assert shop.stock["book1"] == 5
 
 
 def test_ship_and_cancel_unknown_order_raises_key_error():
     shop = Bookstore({"book1": 5})
-    try:
+    with pytest.raises(KeyError):
         shop.ship("unknown_order")
-        assert False
-    except KeyError:
-        assert True
 
-    try:
+    with pytest.raises(KeyError):
         shop.cancel("unknown_order")
-        assert False
-    except KeyError:
-        assert True
 
-#After mutation necessary tests
+# After mutation necessary tests
 
 def test_zero_subtotal_is_valid():
     assert discount_rate(0, False, False) == 0
